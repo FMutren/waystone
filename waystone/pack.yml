@@ -1,0 +1,5 @@
+namespace: waystones
+author: Waystones (exported for CraftEngine)
+version: 1.0.0
+description: Waystones waystone/sharestone blocks, items and recipes for CraftEngine
+enable: true

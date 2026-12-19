@@ -1,0 +1,34 @@
+# 传送石碑权限保护配置（独立于 config.yml，/waystone reload 会一并重载）
+
+# 管理员绕过权限：拥有此权限节点的玩家不受以下限制
+admin-bypass-permission: "waystone.admin.bypass"
+
+# 放置权限：
+#   everyone   = 所有人可放置
+#   permission = 需要 place.permission 权限节点
+place:
+  mode: everyone
+  permission: "waystone.place"
+
+# 破坏保护：
+#   default-mode 可选：
+#     owner      = 只有放置者能破坏（默认，最安全）
+#     permission = 拥有 permission 权限的玩家可破坏
+#     everyone   = 所有人可破坏（相当于“谁都能拆，全局删除”）
+#   规则优先级：admin-bypass > worlds 覆盖 > materials 覆盖 > default-mode
+break:
+  default-mode: owner
+  permission: "waystone.break.other"
+  # 按 CraftEngine 方块 ID（即石碑材质）覆盖。
+  # 值可以是模式字符串（如 everyone），也可以是带 mode/permission 的对象。
+  materials:
+    # "namespace:oak_waystone":
+    #   mode: everyone
+    # "namespace:normal_waystone":
+    #   mode: permission
+    #   permission: "waystone.break.normal"
+  # 按世界名覆盖
+  worlds:
+    # "world_nether":
+    #   mode: permission
+    #   permission: "waystone.break.nether"

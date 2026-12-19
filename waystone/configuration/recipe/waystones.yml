@@ -1,0 +1,299 @@
+recipes:
+  waystones:warp_stone:
+    type: shaped
+    category: misc
+    pattern:
+      - "AEA"
+      - "EGE"
+      - "AEA"
+    ingredients:
+      A: "minecraft:amethyst_shard"
+      E: "minecraft:ender_pearl"
+      G: "minecraft:gold_ingot"
+    result:
+      id: "waystones:warp_stone"
+      count: 1
+
+  waystones:andesite_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:andesite_waystone"
+      count: 1
+
+  waystones:mossy_andesite_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:mossy_stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:mossy_andesite_waystone"
+      count: 1
+
+  waystones:sandstone_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:chiseled_sandstone"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:sandstone_waystone"
+      count: 1
+
+  waystones:blackstone_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:blackstone"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:blackstone_waystone"
+      count: 1
+
+  waystones:deepslate_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:deepslate"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:deepslate_waystone"
+      count: 1
+
+  waystones:end_stone_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:end_stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:end_stone_waystone"
+      count: 1
+
+  waystones:red_nether_bricks_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:red_nether_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:red_nether_bricks_waystone"
+      count: 1
+
+  waystones:purpur_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:purpur_block"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:purpur_waystone"
+      count: 1
+
+  waystones:prismarine_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:prismarine"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:prismarine_waystone"
+      count: 1
+
+  waystones:mud_bricks_waystone:
+    type: shaped
+    category: misc
+    pattern:
+      - " S "
+      - "SWS"
+      - "SSS"
+    ingredients:
+      S: "minecraft:mud_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:mud_bricks_waystone"
+      count: 1
+
+  waystones:mossy_waystone_from_moss_blocks:
+    type: shapeless
+    category: misc
+    ingredients:
+      - "waystones:andesite_waystone"
+      - "minecraft:moss_block"
+      - "minecraft:moss_block"
+      - "minecraft:moss_block"
+    result:
+      id: "waystones:mossy_andesite_waystone"
+      count: 1
+
+  waystones:mossy_waystone_from_vines:
+    type: shapeless
+    category: misc
+    ingredients:
+      - "waystones:andesite_waystone"
+      - "minecraft:vine"
+      - "minecraft:vine"
+      - "minecraft:vine"
+    result:
+      id: "waystones:mossy_andesite_waystone"
+      count: 1
+
+  waystones:copper_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:copper_ingot"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:copper_sharestone"
+      count: 1
+
+  waystones:prismarine_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:prismarine_shard"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:prismarine_sharestone"
+      count: 1
+
+  waystones:gold_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:gold_ingot"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:gold_sharestone"
+      count: 1
+
+  waystones:diamond_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:diamond"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:diamond_sharestone"
+      count: 1
+
+  waystones:amethyst_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:amethyst_shard"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:amethyst_sharestone"
+      count: 1
+
+  waystones:lapis_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:lapis_lazuli"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:lapis_sharestone"
+      count: 1
+
+  waystones:emerald_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:emerald"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:emerald_sharestone"
+      count: 1
+
+  waystones:redstone_sharestone:
+    type: shaped
+    category: misc
+    pattern:
+      - "SSS"
+      - "DWD"
+      - "SSS"
+    ingredients:
+      D: "minecraft:redstone"
+      S: "minecraft:stone_bricks"
+      W: "waystones:warp_stone"
+    result:
+      id: "waystones:redstone_sharestone"
+      count: 1

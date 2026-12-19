@@ -1,0 +1,300 @@
+blocks:
+  waystones:andesite_waystone_active:
+    settings:
+      item: waystones:andesite_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:andesite_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/andesite_waystone_active
+
+  waystones:mossy_andesite_waystone_active:
+    settings:
+      item: waystones:mossy_andesite_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:mossy_andesite_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/mossy_andesite_waystone_active
+
+  waystones:sandstone_waystone_active:
+    settings:
+      item: waystones:sandstone_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:sandstone_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/sandstone_waystone_active
+
+  waystones:blackstone_waystone_active:
+    settings:
+      item: waystones:blackstone_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:blackstone_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/blackstone_waystone_active
+
+  waystones:deepslate_waystone_active:
+    settings:
+      item: waystones:deepslate_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:deepslate_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/deepslate_waystone_active
+
+  waystones:end_stone_waystone_active:
+    settings:
+      item: waystones:end_stone_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:end_stone_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/end_stone_waystone_active
+
+  waystones:red_nether_bricks_waystone_active:
+    settings:
+      item: waystones:red_nether_bricks_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:red_nether_bricks_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/red_nether_bricks_waystone_active
+
+  waystones:purpur_waystone_active:
+    settings:
+      item: waystones:purpur_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:purpur_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/purpur_waystone_active
+
+  waystones:prismarine_waystone_active:
+    settings:
+      item: waystones:prismarine_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:prismarine_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/prismarine_waystone_active
+
+  waystones:mud_bricks_waystone_active:
+    settings:
+      item: waystones:mud_bricks_waystone
+      hardness: 3.0
+      resistance: 6.0
+      push_reaction: block
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      use_shape_for_light_occlusion: false
+      propagate_skylight: true
+      sounds:
+        break: minecraft:block.stone.break
+        place: minecraft:block.stone.place
+        hit: minecraft:block.stone.hit
+        step: minecraft:block.stone.step
+        fall: minecraft:block.stone.fall
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: "waystones:mud_bricks_waystone"
+    state:
+      auto_state: leaves
+      model: waystones:block/mud_bricks_waystone_active

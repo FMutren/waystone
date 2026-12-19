@@ -1,0 +1,557 @@
+items:
+  waystones:andesite_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.andesite_waystone>
+    model: waystones:item/andesite_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/andesite_waystone
+
+  waystones:mossy_andesite_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.mossy_andesite_waystone>
+    model: waystones:item/mossy_andesite_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/mossy_andesite_waystone
+
+  waystones:sandstone_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.sandstone_waystone>
+    model: waystones:item/sandstone_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/sandstone_waystone
+
+  waystones:blackstone_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.blackstone_waystone>
+    model: waystones:item/blackstone_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/blackstone_waystone
+
+  waystones:deepslate_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.deepslate_waystone>
+    model: waystones:item/deepslate_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/deepslate_waystone
+
+  waystones:end_stone_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.end_stone_waystone>
+    model: waystones:item/end_stone_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/end_stone_waystone
+
+  waystones:red_nether_bricks_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.red_nether_bricks_waystone>
+    model: waystones:item/red_nether_bricks_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/red_nether_bricks_waystone
+
+  waystones:purpur_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.purpur_waystone>
+    model: waystones:item/purpur_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/purpur_waystone
+
+  waystones:prismarine_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.prismarine_waystone>
+    model: waystones:item/prismarine_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/prismarine_waystone
+
+  waystones:mud_bricks_waystone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.mud_bricks_waystone>
+    model: waystones:item/mud_bricks_waystone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/mud_bricks_waystone
+
+  waystones:copper_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.copper_sharestone>
+    model: waystones:item/copper_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/copper_sharestone
+
+  waystones:prismarine_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.prismarine_sharestone>
+    model: waystones:item/prismarine_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/prismarine_sharestone
+
+  waystones:gold_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.gold_sharestone>
+    model: waystones:item/gold_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/gold_sharestone
+
+  waystones:diamond_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.diamond_sharestone>
+    model: waystones:item/diamond_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/diamond_sharestone
+
+  waystones:amethyst_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.amethyst_sharestone>
+    model: waystones:item/amethyst_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/amethyst_sharestone
+
+  waystones:lapis_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.lapis_sharestone>
+    model: waystones:item/lapis_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/lapis_sharestone
+
+  waystones:emerald_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.emerald_sharestone>
+    model: waystones:item/emerald_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/emerald_sharestone
+
+  waystones:redstone_sharestone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.waystones.redstone_sharestone>
+    model: waystones:item/redstone_sharestone
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          hardness: 3.0
+          resistance: 6.0
+          push_reaction: block
+          can_occlude: false
+          is_suffocating: false
+          is_view_blocking: false
+          is_redstone_conductor: false
+          use_shape_for_light_occlusion: false
+          propagate_skylight: true
+          sounds:
+            break: minecraft:block.stone.break
+            place: minecraft:block.stone.place
+            hit: minecraft:block.stone.hit
+            step: minecraft:block.stone.step
+            fall: minecraft:block.stone.fall
+        state:
+          auto_state: leaves
+          model: waystones:block/redstone_sharestone
+
+  waystones:warp_stone:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.waystones.warp_stone>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:consumable:
+          consume_seconds: 5.0
+          animation: bow
+    model: waystones:item/warp_stone
+
+  waystones:search_icon:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.waystones.search_icon>
+    model: waystones:item/search_icon

@@ -1,0 +1,12 @@
+# 构建产物与临时文件
+/build/
+*.class
+*.db
+*.log
+
+# 压缩包（仓库只保留未打包的 waystone/ 资源包目录）
+*.zip
+
+# IDE
+.idea/
+.vscode/

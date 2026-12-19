@@ -1,0 +1,19 @@
+name: Waystone
+version: '1.0.0'
+main: top.fmutren.waystone.WaystonePlugin
+api-version: '1.20'
+depend: [CraftEngine]
+description: CraftEngine 自定义方块传送石碑
+commands:
+  waystone:
+    description: 传送石碑管理命令
+    usage: /waystone reload
+permissions:
+  waystone.admin:
+    default: op
+  waystone.admin.bypass:
+    default: op
+  waystone.place:
+    default: false
+  waystone.break.other:
+    default: false
