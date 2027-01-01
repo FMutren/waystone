@@ -1,0 +1,17 @@
+{
+  "name": {
+    "en": "Waystone",
+    "zh-Hans": "Waystone（CraftEngine 传送石碑）"
+  },
+  "author": {
+    "en": "FMutren",
+    "zh-Hans": "FMutren"
+  },
+  "description": {
+    "en": "CraftEngine waystone plugin: sharestones, custom icons/families, resource pack.",
+    "zh-Hans": "CraftEngine 传送石碑插件：共享石碑、自定义图标/家族与资源包。"
+  },
+  "icon": "assets/craftengine-extension/icon.png",
+  "background": "assets/craftengine-extension/background.jpg",
+  "accent": "#9136D7"
+}
