@@ -2,6 +2,9 @@
 settings:
   # 箱子界面行数：3~6
   rows: 6
+  # 语言文件代码：zh_CN（默认，简体中文）或 en_US（English）
+  # 语言文件位于 plugins/Waystone/lang/<代码>.yml，首次启动会释放 zh_CN.yml 与 en_US.yml 模板。
+  language: zh_CN
   # 传送冷却（秒），从成功传送后开始计时
   teleport-cooldown-seconds: 3
   # 传送石物品的冷却（秒）：只打开看列表、不传送不会进入冷却；
@@ -19,68 +22,36 @@ settings:
   warp-stone-item: "waystones:warp_stone"
 
 gui:
-  # 界面顶部标题：%name%（旧写法 %family% 也可以）会替换为当前石碑的名称，
-  # 未改名时使用配置中的默认名称（如“铜制共享石碑”），重命名后显示自定义名称。
-  title-normal: "§8%name%"
-  title-family: "§8%name%"
-  # 传送石物品打开的个人列表顶部标题
-  title-warp-stone: "§8传送石"
-  title-search: "§8传送石碑 · 搜索：%query%"
-  anvil-title: "§8搜索传送石碑"
+  # 界面通用文字（标题、按钮、铁砧提示、底部图标槽说明）和提示消息已移至语言文件：
+  #   plugins/Waystone/lang/zh_CN.yml（默认简体中文）
+  #   plugins/Waystone/lang/en_US.yml（English）
+  # 切换语言请修改上方 settings.language；维度分区名称仍在下方 dimension-sections 的 id 中配置。
+  # 底栏填充与维度隔断行（标识方块后面 8 格）使用的玻璃板材质
   filler-material: GRAY_STAINED_GLASS_PANE
-  page-info: "§7第 §f%current% §7/ §f%total% §7页"
-  button-prev: "§a上一页"
-  button-next: "§a下一页"
-  button-search: "§e搜索"
+  # 按维度分区显示传送石碑（默认开启）。开启后每个维度先显示一行分区标识：
+  # 第一格为维度标识方块，后 8 格为玻璃板隔断；下一行开始显示该维度的石碑。
+  dimension-sections-enabled: true
+  # 维度分区顺序与标识。列表顺序即显示顺序；玩家当前所在维度的分区会自动置顶。
+  # 键为维度 ID（minecraft:overworld / minecraft:the_nether / minecraft:the_end），
+  # id 为分区显示名称，item 为标识方块（原版物品 ID 或 CraftEngine 物品 ID，兼容 CE）。
+  # 原生维度键也可以简写为 overworld / the_nether / the_end；未列出的维度会追加显示在最后。
+  dimension-sections:
+    - "minecraft:overworld": {id: "主世界", item: "minecraft:grass_block"}
+    - "minecraft:the_nether": {id: "下界", item: "minecraft:netherrack"}
+    - "minecraft:the_end": {id: "末地", item: "minecraft:end_stone"}
   # 搜索按钮（以及铁砧搜索输入槽）使用的图标，填原版材质名或 CraftEngine 物品 ID
   button-search-item: "waystones:search_icon"
-  button-clear: "§c清除搜索"
-  button-close: "§c关闭"
-  button-rename: "§e命名"
-  anvil-title-rename: "§8给传送石碑命名"
-  anvil-rename-input-name: "§e输入新名称"
-  anvil-rename-input-lore:
-    - "§7在铁砧中重命名后，点击结果槽确认"
-    - "§7只有放置者可以为石碑命名"
-  anvil-result-rename: "§a命名为：§f%query%"
-  anvil-result-rename-empty: "§c名称不能为空"
-  anvil-input-name: "§e搜索关键字"
-  anvil-input-lore:
-    - "§7在铁砧中重命名后，点击结果槽完成搜索"
-    - "§7留空并确认可清除搜索"
-  anvil-result-name: "§a搜索：§f%query%"
-  anvil-result-empty: "§a点击确认（清空搜索）"
-  anvil-result-lore:
-    - "§7点击此物品完成"
 
 icons:
   # 图标支持两种写法：
-  # 1. 原版材质名，如 LODESTONE、OAK_LOG
+  # 1. 原版材质名（如 LODESTONE、OAK_LOG）或原版物品 ID（如 minecraft:grass_block）；
   # 2. CraftEngine 自定义物品 ID，含有冒号即可，如 "waystones:andesite_waystone"
   #    （也可以用 ce: 前缀强制按 CraftEngine 物品解析，例如 ce:oak_waystone_icon）
   # 默认图标直接使用随插件附带 CE 资源包里的物品
   normal: "waystones:andesite_waystone"
   family: "waystones:copper_sharestone"
 
-messages:
-  no-permission-command: "§c你没有权限使用该命令。"
-  place-denied: "§c你没有权限放置这种传送石碑。"
-  place-needs-space: "§c传送石碑需要两格高度，上方空间不足。"
-  break-denied: "§c你没有权限破坏这个传送石碑。"
-  cooldown: "§c传送冷却中，请 %seconds% 秒后再试。"
-  warp-stone-cooldown: "§c传送石冷却中，请 %seconds% 秒后再试。"
-  teleport-pending: "§c正在传送中，请稍候。"
-  teleport-success: "§a已传送到传送石碑：§f%name%"
-  teleport-failed: "§c传送失败。"
-  teleport-target-invalid: "§c目标传送石碑已失效，已从记录中清理。"
-  teleport-no-safe-location: "§c目标石碑附近没有安全落点。"
-  database-error: "§c数据库操作失败，请查看控制台日志。"
-  reloaded: "§aWaystone 配置已重新加载。"
-  usage: "§e用法: /waystone reload"
-  hold-hint: "§7长按右键使用传送石…"
-  renamed: "§a传送石碑已命名为：§f%name%"
-  rename-empty: "§c名称不能为空。"
-  rename-no-permission: "§c只有放置者才能命名这个传送石碑。"
+# 提示消息已移至 lang/zh_CN.yml（默认）与 lang/en_US.yml，可在语言文件中自定义。
 
 # CraftEngine 自定义方块 ID -> 传送石碑配置
 # 下面这些 ID 与随项目导出的 waystone 资源包对应，开箱即用。

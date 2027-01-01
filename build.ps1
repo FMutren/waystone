@@ -60,7 +60,7 @@ try {
     Pop-Location
 }
 
-$outJar = Join-Path $outDir 'waystone-1.0.0.jar'
+$outJar = Join-Path $outDir 'waystone-1.0.2.jar'
 $ErrorActionPreference = 'Continue'
 $jarOutput = & $jar.Source --create --file $outJar -C $staging . 2>&1
 $jarCode = $LASTEXITCODE

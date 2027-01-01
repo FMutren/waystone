@@ -1,9 +1,12 @@
 package top.fmutren.waystone.config;
 
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import top.fmutren.waystone.data.WaystoneType;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,27 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class PluginConfig {
-
-    private static final Map<String, String> DEFAULT_MESSAGES = Map.ofEntries(
-            Map.entry("no-permission-command", "§c你没有权限使用该命令。"),
-            Map.entry("place-denied", "§c你没有权限放置这种传送石碑。"),
-            Map.entry("place-needs-space", "§c传送石碑需要两格高度，上方空间不足。"),
-            Map.entry("break-denied", "§c你没有权限破坏这个传送石碑。"),
-            Map.entry("cooldown", "§c传送冷却中，请 %seconds% 秒后再试。"),
-            Map.entry("warp-stone-cooldown", "§c传送石冷却中，请 %seconds% 秒后再试。"),
-            Map.entry("teleport-pending", "§c正在传送中，请稍候。"),
-            Map.entry("teleport-success", "§a已传送到传送石碑：§f%name%"),
-            Map.entry("teleport-failed", "§c传送失败。"),
-            Map.entry("teleport-target-invalid", "§c目标传送石碑已失效，已从记录中清理。"),
-            Map.entry("teleport-no-safe-location", "§c目标石碑附近没有安全落点。"),
-            Map.entry("database-error", "§c数据库操作失败，请查看控制台日志。"),
-            Map.entry("reloaded", "§aWaystone 配置已重新加载。"),
-            Map.entry("usage", "§e用法: /waystone reload"),
-            Map.entry("hold-hint", "§7长按右键使用传送石…"),
-            Map.entry("renamed", "§a传送石碑已命名为：§f%name%"),
-            Map.entry("rename-empty", "§c名称不能为空。"),
-            Map.entry("rename-no-permission", "§c只有放置者才能命名这个传送石碑。")
-    );
 
     public record IconSpec(Material material, String customItemId) {
         public static IconSpec of(Material material) {
@@ -47,6 +29,13 @@ public final class PluginConfig {
         }
     }
 
+    /**
+     * 一个维度分区的配置：dimensionId 为 Bukkit/CraftEngine 的维度键（如 minecraft:overworld），
+     * label 为界面中显示的维度名称（配置里的 id），icon 为分区标识方块。
+     */
+    public record DimensionSection(String dimensionId, String label, IconSpec icon) {
+    }
+
     public record WaystoneDefinition(
             String blockId,
             WaystoneType type,
@@ -60,48 +49,27 @@ public final class PluginConfig {
         }
     }
 
-    private final JavaPlugin plugin;
     private final int rows;
     private final int contentSlots;
     private final int bottomStart;
     private final double cooldownSeconds;
     private final double warpStoneCooldownSeconds;
     private final String databaseFile;
-    private final String titleNormal;
-    private final String titleFamily;
-    private final String titleWarpStone;
-    private final String titleSearch;
-    private final String anvilTitle;
-    private final String buttonPrev;
-    private final String buttonNext;
-    private final String pageInfo;
-    private final String buttonSearch;
+    private final Language language;
     private final String buttonSearchItem;
-    private final String buttonClear;
-    private final String buttonClose;
     private final Material fillerMaterial;
-    private final String anvilInputName;
-    private final List<String> anvilInputLore;
-    private final String anvilResultName;
-    private final String anvilResultEmpty;
-    private final List<String> anvilResultLore;
     private final IconSpec iconNormal;
     private final IconSpec iconFamily;
     private final IconSpec searchButtonIcon;
+    private final boolean dimensionSectionsEnabled;
+    private final List<DimensionSection> dimensionSections;
     private final boolean hideSelf;
     private final long holdRightClickMillis;
     private final String warpStoneItem;
-    private final String buttonRename;
-    private final String anvilTitleRename;
-    private final String anvilRenameInputName;
-    private final List<String> anvilRenameInputLore;
-    private final String anvilResultRename;
-    private final String anvilResultRenameEmpty;
     private final Map<String, WaystoneDefinition> waystones;
     private final Map<String, WaystoneDefinition> waystoneLookup;
 
     private PluginConfig(JavaPlugin plugin) {
-        this.plugin = plugin;
         var cfg = plugin.getConfig();
         int r = Math.max(3, Math.min(6, cfg.getInt("settings.rows", 6)));
         this.rows = r;
@@ -110,36 +78,17 @@ public final class PluginConfig {
         this.cooldownSeconds = Math.max(0.0, cfg.getDouble("settings.teleport-cooldown-seconds", 3.0));
         this.warpStoneCooldownSeconds = Math.max(0.0, cfg.getDouble("settings.warp-stone-cooldown-seconds", 300.0));
         this.databaseFile = sanitizeFileName(cfg.getString("settings.database-file", "waystone.db"));
-        this.titleNormal = cfg.getString("gui.title-normal", "§8%name%");
-        this.titleFamily = cfg.getString("gui.title-family", "§8%name%");
-        this.titleWarpStone = cfg.getString("gui.title-warp-stone", "§8传送石");
-        this.titleSearch = cfg.getString("gui.title-search", "§8传送石碑 · 搜索：%query%");
-        this.anvilTitle = cfg.getString("gui.anvil-title", "§8搜索传送石碑");
-        this.buttonPrev = cfg.getString("gui.button-prev", "§a上一页");
-        this.buttonNext = cfg.getString("gui.button-next", "§a下一页");
-        this.pageInfo = cfg.getString("gui.page-info", "§7第 §f%current% §7/ §f%total% §7页");
-        this.buttonSearch = cfg.getString("gui.button-search", "§e搜索");
+        this.language = Language.load(plugin, cfg.getString("settings.language", "zh_CN"));
         this.buttonSearchItem = cfg.getString("gui.button-search-item", "waystones:search_icon");
-        this.buttonClear = cfg.getString("gui.button-clear", "§c清除搜索");
-        this.buttonClose = cfg.getString("gui.button-close", "§c关闭");
         this.fillerMaterial = materialOr(cfg.getString("gui.filler-material"), Material.GRAY_STAINED_GLASS_PANE);
-        this.anvilInputName = cfg.getString("gui.anvil-input-name", "§e搜索关键字");
-        this.anvilInputLore = List.copyOf(cfg.getStringList("gui.anvil-input-lore"));
-        this.anvilResultName = cfg.getString("gui.anvil-result-name", "§a搜索：§f%query%");
-        this.anvilResultEmpty = cfg.getString("gui.anvil-result-empty", "§a点击确认（清空搜索）");
-        this.anvilResultLore = List.copyOf(cfg.getStringList("gui.anvil-result-lore"));
         this.iconNormal = iconOr(cfg.getString("icons.normal"), IconSpec.of(Material.LODESTONE));
         this.iconFamily = iconOr(cfg.getString("icons.family"), IconSpec.of(Material.ENDER_PEARL));
         this.searchButtonIcon = iconOr(buttonSearchItem, IconSpec.of(Material.LEAD));
+        this.dimensionSectionsEnabled = cfg.getBoolean("gui.dimension-sections-enabled", true);
+        this.dimensionSections = parseDimensionSections(cfg);
         this.hideSelf = cfg.getBoolean("settings.hide-self-waystone", true);
         this.holdRightClickMillis = Math.max(200L, cfg.getLong("settings.hold-right-click-millis", 2000L));
         this.warpStoneItem = cfg.getString("settings.warp-stone-item", "waystones:warp_stone").trim().toLowerCase(Locale.ROOT);
-        this.buttonRename = cfg.getString("gui.button-rename", "§e命名");
-        this.anvilTitleRename = cfg.getString("gui.anvil-title-rename", "§8给传送石碑命名");
-        this.anvilRenameInputName = cfg.getString("gui.anvil-rename-input-name", "§e输入新名称");
-        this.anvilRenameInputLore = List.copyOf(cfg.getStringList("gui.anvil-rename-input-lore"));
-        this.anvilResultRename = cfg.getString("gui.anvil-result-rename", "§a命名为：§f%query%");
-        this.anvilResultRenameEmpty = cfg.getString("gui.anvil-result-rename-empty", "§c名称不能为空");
 
         Map<String, WaystoneDefinition> map = new LinkedHashMap<>();
         Map<String, WaystoneDefinition> lookup = new LinkedHashMap<>();
@@ -215,11 +164,167 @@ public final class PluginConfig {
         return m;
     }
 
+    private static List<DimensionSection> defaultDimensionSections() {
+        return List.of(
+                new DimensionSection("minecraft:overworld", "主世界", IconSpec.of(Material.GRASS_BLOCK)),
+                new DimensionSection("minecraft:the_nether", "下界", IconSpec.of(Material.NETHERRACK)),
+                new DimensionSection("minecraft:the_end", "末地", IconSpec.of(Material.END_STONE))
+        );
+    }
+
     /**
-     * 图标支持两种格式：
-     * 1. 原版材质名（如 LODESTONE、OAK_LOG）；
-     * 2. CraftEngine 自定义物品 ID（如 "myitems:oak_waystone_icon"）；
-     *    以 "ce:" 前缀开头时，去掉前缀后作为 CraftEngine 物品 ID（支持只写 path）。
+     * 解析维度分区列表。支持两种写法：
+     * <pre>
+     * - "minecraft:overworld": {id: "主世界", item: "minecraft:grass_block"}
+     * - {dimension: "minecraft:overworld", id: "主世界", item: "minecraft:grass_block"}
+     * </pre>
+     * id 为界面显示的维度名称，item 为标识方块（原版物品 ID 或 CraftEngine 物品 ID）。
+     * 未配置或列表为空时回退到原版三个维度（主世界草方块、下界下界岩、末地末地石）。
+     */
+    private static List<DimensionSection> parseDimensionSections(FileConfiguration cfg) {
+        List<DimensionSection> result = new ArrayList<>();
+        List<?> raw = cfg.getList("gui.dimension-sections");
+        if (raw != null) {
+            for (Object entry : raw) {
+                if (entry == null) {
+                    continue;
+                }
+                Object dimension = child(entry, "dimension");
+                if (dimension == null) {
+                    dimension = child(entry, "key");
+                }
+                if (dimension != null) {
+                    addDimensionSection(result, String.valueOf(dimension), entry);
+                    continue;
+                }
+                for (String key : nodeKeys(entry)) {
+                    if (key.equalsIgnoreCase("dimension") || key.equalsIgnoreCase("key")
+                            || key.equalsIgnoreCase("id") || key.equalsIgnoreCase("item")) {
+                        continue;
+                    }
+                    Object properties = child(entry, key);
+                    if (properties instanceof Map<?, ?> || properties instanceof ConfigurationSection) {
+                        addDimensionSection(result, key, properties);
+                    }
+                }
+            }
+        }
+        return result.isEmpty() ? defaultDimensionSections() : List.copyOf(result);
+    }
+
+    private static void addDimensionSection(List<DimensionSection> result, String rawDimension, Object properties) {
+        String dimensionId = normalizeDimensionId(rawDimension);
+        if (dimensionId.isEmpty()) {
+            return;
+        }
+        for (DimensionSection existing : result) {
+            if (existing.dimensionId().equals(dimensionId)) {
+                return;
+            }
+        }
+        String label = stringValue(child(properties, "id"));
+        if (label == null || label.isBlank()) {
+            label = defaultDimensionLabel(dimensionId);
+        }
+        String item = stringValue(child(properties, "item"));
+        IconSpec fallbackIcon = defaultDimensionIcon(dimensionId);
+        IconSpec icon = iconOr(item, fallbackIcon);
+        result.add(new DimensionSection(dimensionId, label, icon));
+    }
+
+    private static Object child(Object container, String key) {
+        if (container instanceof ConfigurationSection section) {
+            return section.get(key);
+        }
+        if (container instanceof Map<?, ?> map) {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                if (entry.getKey() != null && String.valueOf(entry.getKey()).equalsIgnoreCase(key)) {
+                    return entry.getValue();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<String> nodeKeys(Object container) {
+        if (container instanceof ConfigurationSection section) {
+            return new ArrayList<>(section.getKeys(false));
+        }
+        if (container instanceof Map<?, ?> map) {
+            List<String> keys = new ArrayList<>();
+            for (Object key : map.keySet()) {
+                if (key != null) {
+                    keys.add(String.valueOf(key));
+                }
+            }
+            return keys;
+        }
+        return List.of();
+    }
+
+    private static String stringValue(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    /**
+     * 统一维度键格式并兼容常见简写/笔误，例如 over_world、nether、end。
+     */
+    public static String normalizeDimensionId(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String id = raw.trim().toLowerCase(Locale.ROOT);
+        if (id.isEmpty()) {
+            return id;
+        }
+        if (!id.contains(":")) {
+            id = "minecraft:" + id;
+        }
+        return switch (id) {
+            case "minecraft:over_world", "minecraft:the_overworld", "minecraft:normal" -> "minecraft:overworld";
+            case "minecraft:nether" -> "minecraft:the_nether";
+            case "minecraft:end" -> "minecraft:the_end";
+            default -> id;
+        };
+    }
+
+    private static String defaultDimensionLabel(String dimensionId) {
+        return switch (dimensionId) {
+            case "minecraft:overworld" -> "主世界";
+            case "minecraft:the_nether" -> "下界";
+            case "minecraft:the_end" -> "末地";
+            default -> dimensionId;
+        };
+    }
+
+    private static IconSpec defaultDimensionIcon(String dimensionId) {
+        return switch (dimensionId) {
+            case "minecraft:the_nether" -> IconSpec.of(Material.NETHERRACK);
+            case "minecraft:the_end" -> IconSpec.of(Material.END_STONE);
+            default -> IconSpec.of(Material.GRASS_BLOCK);
+        };
+    }
+
+    /**
+     * 获取维度分区配置；配置中没有该维度时返回一个默认分区（名称取默认名称或维度键，图标取维度默认方块）。
+     */
+    public DimensionSection dimensionSectionOrDefault(String dimensionId) {
+        String normalized = normalizeDimensionId(dimensionId);
+        if (normalized.isEmpty()) {
+            normalized = "minecraft:overworld";
+        }
+        for (DimensionSection section : dimensionSections) {
+            if (section.dimensionId().equals(normalized)) {
+                return section;
+            }
+        }
+        return new DimensionSection(normalized, defaultDimensionLabel(normalized), defaultDimensionIcon(normalized));
+    }
+
+    /**
+     * 图标支持原版物品 ID（如 minecraft:grass_block、LODESTONE）以及 CraftEngine 自定义物品 ID
+     * （如 "myitems:oak_waystone_icon"、ce:waystones:search_icon）。
+     * 以 "ce:" 前缀开头时强制按 CraftEngine 物品解析；"minecraft:" 前缀优先按原版物品解析。
      */
     public static IconSpec iconOr(String name, IconSpec fallback) {
         if (name == null || name.isBlank()) {
@@ -228,6 +333,14 @@ public final class PluginConfig {
         String trimmed = name.trim();
         if (trimmed.regionMatches(true, 0, "ce:", 0, 3) && trimmed.length() > 3) {
             return IconSpec.custom(trimmed.substring(3).trim());
+        }
+        if (trimmed.regionMatches(true, 0, "minecraft:", 0, 10) && trimmed.length() > 10) {
+            String path = trimmed.substring(10).trim();
+            Material m = Material.matchMaterial(path.toUpperCase(Locale.ROOT));
+            if (m != null && !m.isAir()) {
+                return IconSpec.of(m);
+            }
+            return fallback;
         }
         if (trimmed.contains(":")) {
             return IconSpec.custom(trimmed);
@@ -241,11 +354,11 @@ public final class PluginConfig {
     }
 
     public String message(String key, String... replacements) {
-        String msg = plugin.getConfig().getString("messages." + key, DEFAULT_MESSAGES.getOrDefault(key, key));
-        for (int i = 0; i + 1 < replacements.length; i += 2) {
-            msg = msg.replace(replacements[i], replacements[i + 1]);
-        }
-        return msg;
+        return language.message(key, replacements);
+    }
+
+    public Language language() {
+        return language;
     }
 
     public WaystoneDefinition waystone(String blockId) {
@@ -261,35 +374,45 @@ public final class PluginConfig {
     public double cooldownSeconds() { return cooldownSeconds; }
     public double warpStoneCooldownSeconds() { return warpStoneCooldownSeconds; }
     public String databaseFile() { return databaseFile; }
-    public String titleNormal() { return titleNormal; }
-    public String titleFamily() { return titleFamily; }
-    public String titleWarpStone() { return titleWarpStone; }
-    public String titleSearch() { return titleSearch; }
-    public String anvilTitle() { return anvilTitle; }
-    public String buttonPrev() { return buttonPrev; }
-    public String buttonNext() { return buttonNext; }
-    public String pageInfo() { return pageInfo; }
-    public String buttonSearch() { return buttonSearch; }
+    public String titleNormal() { return language.titleNormal(); }
+    public String titleFamily() { return language.titleFamily(); }
+    public String titleWarpStone() { return language.titleWarpStone(); }
+    public String titleSearch() { return language.titleSearch(); }
+    public String anvilTitle() { return language.anvilTitle(); }
+    public String buttonPrev() { return language.buttonPrev(); }
+    public String buttonNext() { return language.buttonNext(); }
+    public String pageInfo() { return language.pageInfo(); }
+    public String buttonSearch() { return language.buttonSearch(); }
     public String buttonSearchItem() { return buttonSearchItem; }
     public IconSpec searchButtonIcon() { return searchButtonIcon; }
-    public String buttonClear() { return buttonClear; }
-    public String buttonClose() { return buttonClose; }
+    public String buttonClear() { return language.buttonClear(); }
+    public String buttonClose() { return language.buttonClose(); }
     public Material fillerMaterial() { return fillerMaterial; }
-    public String anvilInputName() { return anvilInputName; }
-    public List<String> anvilInputLore() { return anvilInputLore; }
-    public String anvilResultName() { return anvilResultName; }
-    public String anvilResultEmpty() { return anvilResultEmpty; }
-    public List<String> anvilResultLore() { return anvilResultLore; }
+    public String anvilInputName() { return language.anvilInputName(); }
+    public List<String> anvilInputLore() { return language.anvilInputLore(); }
+    public String anvilResultName() { return language.anvilResultName(); }
+    public String anvilResultEmpty() { return language.anvilResultEmpty(); }
+    public List<String> anvilResultLore() { return language.anvilResultLore(); }
     public IconSpec iconNormal() { return iconNormal; }
     public IconSpec iconFamily() { return iconFamily; }
+    public boolean dimensionSectionsEnabled() { return dimensionSectionsEnabled; }
+    public List<DimensionSection> dimensionSections() { return dimensionSections; }
     public boolean hideSelfWaystone() { return hideSelf; }
     public long holdRightClickMillis() { return holdRightClickMillis; }
     public String warpStoneItem() { return warpStoneItem; }
-    public String buttonRename() { return buttonRename; }
-    public String anvilTitleRename() { return anvilTitleRename; }
-    public String anvilRenameInputName() { return anvilRenameInputName; }
-    public List<String> anvilRenameInputLore() { return anvilRenameInputLore; }
-    public String anvilResultRename() { return anvilResultRename; }
-    public String anvilResultRenameEmpty() { return anvilResultRenameEmpty; }
+    public String buttonRename() { return language.buttonRename(); }
+    public String iconSlotName() { return language.iconSlotName(); }
+    public List<String> iconSlotLore() { return language.iconSlotLore(); }
+    public String iconSlotHintOwner() { return language.iconSlotHintOwner(); }
+    public String iconSlotHintOther() { return language.iconSlotHintOther(); }
+    public String familySlotName() { return language.familySlotName(); }
+    public List<String> familySlotLore() { return language.familySlotLore(); }
+    public String familySlotHintOwner() { return language.familySlotHintOwner(); }
+    public String familySlotHintOther() { return language.familySlotHintOther(); }
+    public String anvilTitleRename() { return language.anvilTitleRename(); }
+    public String anvilRenameInputName() { return language.anvilRenameInputName(); }
+    public List<String> anvilRenameInputLore() { return language.anvilRenameInputLore(); }
+    public String anvilResultRename() { return language.anvilResultRename(); }
+    public String anvilResultRenameEmpty() { return language.anvilResultRenameEmpty(); }
     public Map<String, WaystoneDefinition> waystones() { return waystones; }
 }

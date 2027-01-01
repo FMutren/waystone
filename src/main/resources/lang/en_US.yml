@@ -1,0 +1,72 @@
+# Waystone English language file
+# All GUI text, button labels, anvil prompts and notifications live here.
+# Placeholders: %name% (waystone name), %query% (search / rename text),
+# %current% / %total% (page numbers), %seconds% (remaining seconds)
+# Family slot keys (family-slot-name / family-slot-lore) additionally support %family% (current family marker label);
+# %family% in title-normal / title-family is still accepted as an alias of the waystone name
+gui:
+  title-normal: "§8%name%"
+  title-family: "§8%name%"
+  title-warp-stone: "§8Warp Stone"
+  title-search: "§8Waystone · Search: %query%"
+  anvil-title: "§8Search Waystones"
+  page-info: "§7Page §f%current% §7/ §f%total%"
+  button-prev: "§aPrevious"
+  button-next: "§aNext"
+  button-search: "§eSearch"
+  button-clear: "§cClear Search"
+  button-close: "§cClose"
+  button-rename: "§eRename"
+  icon-slot-name: "§eIcon: §f%name%"
+  icon-slot-lore:
+    - "§7Current waystone icon"
+  icon-slot-hint-owner: "§eHold an item on your cursor and click to replace the icon (not consumed)"
+  icon-slot-hint-other: "§7Only the owner can replace the icon"
+  family-slot-name: "§eFamily: §f%family%"
+  family-slot-lore:
+    - "§7Current family marker item"
+  family-slot-hint-owner: "§eHold an item on your cursor and click to change the family (not consumed)"
+  family-slot-hint-other: "§7Only the owner can change the family"
+  anvil-title-rename: "§8Rename Waystone"
+  anvil-rename-input-name: "§eEnter new name"
+  anvil-rename-input-lore:
+    - "§7Enter a name in the anvil, then click the result slot to confirm"
+    - "§7Only the owner can rename this waystone"
+  anvil-result-rename: "§aRename to: §f%query%"
+  anvil-result-rename-empty: "§cThe name cannot be empty"
+  anvil-input-name: "§eSearch keyword"
+  anvil-input-lore:
+    - "§7Enter a keyword in the anvil, then click the result slot to search"
+    - "§7Leave it empty and confirm to clear the search"
+  anvil-result-name: "§aSearch: §f%query%"
+  anvil-result-empty: "§aClick to confirm (clear search)"
+  anvil-result-lore:
+    - "§7Click this item to confirm"
+
+messages:
+  no-permission-command: "§cYou do not have permission to use this command."
+  place-denied: "§cYou do not have permission to place this waystone."
+  place-needs-space: "§cA waystone needs two blocks of height; there is not enough space above."
+  break-denied: "§cYou do not have permission to break this waystone."
+  cooldown: "§cTeleport cooldown: please wait %seconds% more seconds."
+  warp-stone-cooldown: "§cWarp Stone is cooling down: please wait %seconds% more seconds."
+  teleport-pending: "§cA teleport is already in progress, please wait."
+  teleport-success: "§aTeleported to waystone: §f%name%"
+  teleport-failed: "§cTeleport failed."
+  teleport-target-invalid: "§cThe target waystone is no longer valid and its record has been removed."
+  teleport-no-safe-location: "§cNo safe landing spot was found near the target waystone."
+  database-error: "§cDatabase operation failed. Please check the console logs."
+  reloaded: "§aWaystone configuration and language files reloaded."
+  usage: "§eUsage: /waystone reload"
+  hold-hint: "§7Hold right-click to use the Warp Stone…"
+  renamed: "§aWaystone renamed to: §f%name%"
+  rename-empty: "§cThe name cannot be empty."
+  rename-no-permission: "§cOnly the owner can rename this waystone."
+  icon-updated: "§aWaystone icon updated. All players will see the new icon."
+  icon-no-permission: "§cOnly the owner can change the icon of this waystone."
+  icon-empty-hand: "§cHold the item on your cursor or in your main hand, then click the icon slot."
+  icon-invalid: "§cThis item cannot be used as an icon (item data is empty or too large)."
+  family-updated: "§aWaystone family changed. All players will see the new family marker."
+  family-no-permission: "§cOnly the owner can change the family of this waystone."
+  family-empty-hand: "§cHold the family marker item on your cursor or in your main hand, then click the family slot at the bottom left."
+  family-invalid: "§cThis item cannot be used as a family marker (item data is empty or too large)."

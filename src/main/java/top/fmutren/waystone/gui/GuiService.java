@@ -33,14 +33,19 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import top.fmutren.waystone.WaystonePlugin;
 import top.fmutren.waystone.config.PluginConfig;
+import top.fmutren.waystone.config.PluginConfig.DimensionSection;
 import top.fmutren.waystone.config.PluginConfig.IconSpec;
 import top.fmutren.waystone.config.PluginConfig.WaystoneDefinition;
 import top.fmutren.waystone.data.Coord;
 import top.fmutren.waystone.data.Waystone;
 import top.fmutren.waystone.data.WaystoneType;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,10 +59,36 @@ import java.util.logging.Level;
 
 public final class GuiService implements Listener {
 
+    /**
+     * 底栏槽位：家族 0（仅同族石碑）、页码 1、清除搜索 2、命名 3、搜索 4、图标 5、
+     * 上一页 6、关闭 7、下一页 8。
+     */
+    private static final int FAMILY_SLOT_OFFSET = 0;
+    private static final int ICON_SLOT_OFFSET = 5;
+    private static final int PREV_SLOT_OFFSET = 6;
+    private static final int MAX_STORED_ITEM_BYTES = 256 * 1024;
+
     private record UnlockState(Waystone waystone, boolean newlyUnlocked) {
     }
 
     private record OpenResult(Waystone source, List<Waystone> list, boolean newlyUnlocked) {
+    }
+
+    private record DimensionGroup(DimensionSection section, List<Waystone> items) {
+    }
+
+    /**
+     * 分区模式下内容区的单行：header 非空表示维度标识行（第一格标识方块，后 8 格玻璃板隔断），
+     * 否则 items 为该行最多 9 个石碑。
+     */
+    private record RowData(DimensionSection header, List<Waystone> items) {
+        static RowData headerRow(DimensionSection section) {
+            return new RowData(section, List.of());
+        }
+
+        static RowData itemRow(List<Waystone> items) {
+            return new RowData(null, List.copyOf(items));
+        }
     }
 
     private final WaystonePlugin plugin;
@@ -109,7 +140,7 @@ public final class GuiService implements Listener {
         }
         unlockFuture.thenCompose(state -> (definition.type() == WaystoneType.NORMAL
                         ? plugin.manager().findUnlockedNormal(player.getUniqueId())
-                        : plugin.manager().findFamily(definition.family()))
+                        : plugin.manager().findAllFamily())
                         .thenApply(list -> new OpenResult(state.waystone(), list, state.newlyUnlocked())))
                 .whenComplete((openResult, error) -> {
                     if (error != null) {
@@ -173,7 +204,7 @@ public final class GuiService implements Listener {
         }
         CompletableFuture<List<Waystone>> future = context.type() == WaystoneType.NORMAL
                 ? plugin.manager().findUnlockedNormal(context.playerUuid())
-                : plugin.manager().findFamily(context.family());
+                : plugin.manager().findAllFamily();
         future.whenComplete((list, error) -> {
             if (error != null) {
                 plugin.getLogger().log(Level.SEVERE, "刷新传送石碑列表失败", error);
@@ -198,17 +229,27 @@ public final class GuiService implements Listener {
 
     private void showMenu(Player player, MenuContext context, String query, int requestedPage,
                           List<Waystone> preloaded, long requestId) {
+        PluginConfig cfg = plugin.config();
         Location playerLocation = player.getLocation();
         World playerWorld = playerLocation.getWorld();
         List<Waystone> sorted = new ArrayList<>(preloaded);
-        if (plugin.config().hideSelfWaystone() && context.sourceWaystoneId() > 0) {
+        // 同族界面只展示与当前石碑家族标识物品完全一致（NBT/components 相同）的石碑。
+        if (context.type() == WaystoneType.FAMILY) {
+            Waystone source = plugin.manager().get(context.sourceWaystoneId());
+            if (source == null || source.type() != WaystoneType.FAMILY) {
+                sorted.clear();
+            } else {
+                String key = familyKey(source, cfg);
+                sorted.removeIf(w -> w.type() != WaystoneType.FAMILY || !key.equals(familyKey(w, cfg)));
+            }
+        }
+        if (cfg.hideSelfWaystone() && context.sourceWaystoneId() > 0) {
             sorted.removeIf(w -> w.id() == context.sourceWaystoneId());
         }
         sorted.sort(Comparator.comparingDouble((Waystone w) -> distanceSquared(w, playerLocation, playerWorld))
                 .thenComparing(Waystone::name, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingLong(Waystone::id));
         WaystoneMenuHolder holder = new WaystoneMenuHolder(context, requestId, sorted, query, Math.max(0, requestedPage));
-        PluginConfig cfg = plugin.config();
         Inventory inventory = Bukkit.getServer().createInventory(holder, cfg.rows() * 9, titleFor(holder, cfg));
         holder.setInventory(inventory);
         rebuild(holder, player);
@@ -269,6 +310,7 @@ public final class GuiService implements Listener {
     private void rebuild(WaystoneMenuHolder holder, Player player) {
         PluginConfig cfg = plugin.config();
         int totalSlots = cfg.rows() * 9;
+        int contentRows = Math.max(1, cfg.rows() - 1);
         int contentSlots = cfg.contentSlots();
         int bottom = cfg.bottomStart();
         String query = holder.query;
@@ -279,33 +321,70 @@ public final class GuiService implements Listener {
             String lower = query.toLowerCase(Locale.ROOT);
             filtered = new ArrayList<>();
             for (Waystone w : holder.allItems) {
+                String dimensionLabel = cfg.dimensionSectionOrDefault(dimensionKeyOf(w)).label();
                 String haystack = (w.name() + " " + w.material() + " " + w.world() + " "
-                        + w.x() + " " + w.y() + " " + w.z() + " " + w.ownerName()).toLowerCase(Locale.ROOT);
+                        + w.x() + " " + w.y() + " " + w.z() + " " + w.ownerName() + " " + dimensionLabel)
+                        .toLowerCase(Locale.ROOT);
                 if (haystack.contains(lower)) {
                     filtered.add(w);
                 }
             }
         }
         holder.filtered = filtered;
-        int totalPages = Math.max(1, (filtered.size() + contentSlots - 1) / contentSlots);
-        holder.totalPages = totalPages;
-        holder.page = Math.max(0, Math.min(holder.page, totalPages - 1));
         Inventory inventory = holder.getInventory();
         inventory.clear();
         holder.pageSlots.clear();
 
         ItemStack filler = filler(cfg);
+        int totalPages;
+        if (cfg.dimensionSectionsEnabled()) {
+            List<List<RowData>> pages = buildSectionPages(player, filtered, cfg);
+            totalPages = Math.max(1, pages.size());
+            holder.totalPages = totalPages;
+            holder.page = Math.max(0, Math.min(holder.page, totalPages - 1));
+            if (!pages.isEmpty()) {
+                List<RowData> rows = pages.get(holder.page);
+                for (int rowIndex = 0; rowIndex < rows.size() && rowIndex < contentRows; rowIndex++) {
+                    RowData row = rows.get(rowIndex);
+                    int base = rowIndex * 9;
+                    if (row.header() != null) {
+                        inventory.setItem(base, sectionHeaderItem(row.header()));
+                        for (int column = 1; column < 9; column++) {
+                            inventory.setItem(base + column, filler);
+                        }
+                    } else {
+                        List<Waystone> rowItems = row.items();
+                        for (int column = 0; column < rowItems.size() && column < 9; column++) {
+                            Waystone waystone = rowItems.get(column);
+                            inventory.setItem(base + column, waystoneItem(waystone, player, cfg));
+                            holder.pageSlots.put(base + column, waystone);
+                        }
+                    }
+                }
+            }
+        } else {
+            totalPages = Math.max(1, (filtered.size() + contentSlots - 1) / contentSlots);
+            holder.totalPages = totalPages;
+            holder.page = Math.max(0, Math.min(holder.page, totalPages - 1));
+            int start = holder.page * contentSlots;
+            for (int i = 0; i < contentSlots && start + i < filtered.size(); i++) {
+                Waystone waystone = filtered.get(start + i);
+                inventory.setItem(i, waystoneItem(waystone, player, cfg));
+                holder.pageSlots.put(i, waystone);
+            }
+        }
+
         for (int i = bottom; i < totalSlots; i++) {
             inventory.setItem(i, filler);
         }
-        int start = holder.page * contentSlots;
-        for (int i = 0; i < contentSlots && start + i < filtered.size(); i++) {
-            Waystone waystone = filtered.get(start + i);
-            inventory.setItem(i, waystoneItem(waystone, player, cfg));
-            holder.pageSlots.put(i, waystone);
+        Waystone source = holder.context.sourceWaystoneId() > 0
+                ? plugin.manager().get(holder.context.sourceWaystoneId())
+                : null;
+        if (source != null && holder.context.type() == WaystoneType.FAMILY) {
+            inventory.setItem(bottom + FAMILY_SLOT_OFFSET, familySlotItem(source, player, cfg));
         }
         if (holder.page > 0) {
-            inventory.setItem(bottom, namedItem(Material.ARROW, cfg.buttonPrev()));
+            inventory.setItem(bottom + PREV_SLOT_OFFSET, namedItem(Material.ARROW, cfg.buttonPrev()));
         }
         inventory.setItem(bottom + 1, namedItem(Material.PAPER,
                 cfg.pageInfo().replace("%current%", String.valueOf(holder.page + 1))
@@ -317,17 +396,142 @@ public final class GuiService implements Listener {
             inventory.setItem(bottom + 3, namedItem(Material.NAME_TAG, cfg.buttonRename()));
         }
         inventory.setItem(bottom + 4, searchItem(cfg));
+        if (source != null) {
+            inventory.setItem(bottom + ICON_SLOT_OFFSET, iconSlotItem(source, player, cfg));
+        }
         inventory.setItem(bottom + 7, namedItem(Material.BARRIER, cfg.buttonClose()));
         if (holder.page + 1 < totalPages) {
             inventory.setItem(bottom + 8, namedItem(Material.ARROW, cfg.buttonNext()));
         }
     }
 
+    /**
+     * 按维度把石碑分组并调整分区顺序：玩家当前维度（若有石碑）置顶，其余按配置列表顺序，
+     * 未在配置中出现的维度按实际出现顺序追加。每个维度内部仍按距离、名称、ID 排序。
+     */
+    private List<DimensionGroup> buildDimensionGroups(Player player, List<Waystone> items, PluginConfig cfg) {
+        Location playerLocation = player.getLocation();
+        World playerWorld = playerLocation.getWorld();
+        Comparator<Waystone> comparator = Comparator
+                .comparingDouble((Waystone w) -> distanceSquared(w, playerLocation, playerWorld))
+                .thenComparing(Waystone::name, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingLong(Waystone::id);
+
+        Map<String, List<Waystone>> byDimension = new LinkedHashMap<>();
+        for (Waystone waystone : items) {
+            byDimension.computeIfAbsent(dimensionKeyOf(waystone), key -> new ArrayList<>()).add(waystone);
+        }
+        for (List<Waystone> list : byDimension.values()) {
+            list.sort(comparator);
+        }
+
+        Map<String, DimensionSection> ordered = new LinkedHashMap<>();
+        String currentDimension = currentDimensionKey(player);
+        if (!currentDimension.isEmpty() && byDimension.containsKey(currentDimension)) {
+            ordered.put(currentDimension, cfg.dimensionSectionOrDefault(currentDimension));
+        }
+        for (DimensionSection section : cfg.dimensionSections()) {
+            if (byDimension.containsKey(section.dimensionId()) && !ordered.containsKey(section.dimensionId())) {
+                ordered.put(section.dimensionId(), section);
+            }
+        }
+        for (String key : byDimension.keySet()) {
+            ordered.computeIfAbsent(key, cfg::dimensionSectionOrDefault);
+        }
+
+        List<DimensionGroup> groups = new ArrayList<>();
+        for (Map.Entry<String, DimensionSection> entry : ordered.entrySet()) {
+            List<Waystone> list = byDimension.get(entry.getKey());
+            if (list != null && !list.isEmpty()) {
+                groups.add(new DimensionGroup(entry.getValue(), list));
+            }
+        }
+        return groups;
+    }
+
+    /**
+     * 分区模式的分页。每个分区由一行标识（第一格标识方块、后 8 格玻璃板隔断）和若干行石碑组成；
+     * 一页内容区放不下下一个完整分区时换页，避免在页尾留下孤立的标识行。
+     * 若单个维度的石碑超过一页容量，会在后续页重复该维度的标识行继续展示。
+     */
+    private List<List<RowData>> buildSectionPages(Player player, List<Waystone> items, PluginConfig cfg) {
+        int contentRows = Math.max(1, cfg.rows() - 1);
+        int maxItemsPerFreshPage = Math.max(1, (contentRows - 1) * 9);
+        List<DimensionGroup> groups = buildDimensionGroups(player, items, cfg);
+        List<List<RowData>> pages = new ArrayList<>();
+        List<RowData> current = new ArrayList<>();
+        for (DimensionGroup group : groups) {
+            List<Waystone> list = group.items();
+            int index = 0;
+            while (index < list.size()) {
+                int remaining = list.size() - index;
+                int availableRows = contentRows - current.size();
+                int availableItems = Math.max(0, (availableRows - 1) * 9);
+                if (availableRows >= 2 && remaining <= availableItems) {
+                    current.add(RowData.headerRow(group.section()));
+                    addItemRows(current, list, index, remaining);
+                    index = list.size();
+                    if (current.size() >= contentRows) {
+                        pages.add(List.copyOf(current));
+                        current.clear();
+                    }
+                    continue;
+                }
+                if (current.isEmpty()) {
+                    int take = Math.min(remaining, maxItemsPerFreshPage);
+                    current.add(RowData.headerRow(group.section()));
+                    addItemRows(current, list, index, take);
+                    index += take;
+                    if (current.size() >= contentRows) {
+                        pages.add(List.copyOf(current));
+                        current.clear();
+                    }
+                    continue;
+                }
+                pages.add(List.copyOf(current));
+                current.clear();
+            }
+        }
+        if (!current.isEmpty()) {
+            pages.add(List.copyOf(current));
+        }
+        return pages;
+    }
+
+    private void addItemRows(List<RowData> rows, List<Waystone> items, int from, int count) {
+        for (int start = 0; start < count; start += 9) {
+            int end = Math.min(count, start + 9);
+            rows.add(RowData.itemRow(items.subList(from + start, from + end)));
+        }
+    }
+
+    private String dimensionKeyOf(Waystone waystone) {
+        World world = Bukkit.getWorld(waystone.world());
+        if (world != null) {
+            return PluginConfig.normalizeDimensionId(world.getKey().toString());
+        }
+        return PluginConfig.normalizeDimensionId(waystone.world());
+    }
+
+    private String currentDimensionKey(Player player) {
+        World world = player.getWorld();
+        return world == null ? "" : PluginConfig.normalizeDimensionId(world.getKey().toString());
+    }
+
+    private ItemStack sectionHeaderItem(DimensionSection section) {
+        ItemStack item = iconStack(section.icon(), Material.GRASS_BLOCK);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            String label = section.label();
+            meta.setDisplayName(label == null || label.isBlank() ? " " : "§f" + label);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     private ItemStack waystoneItem(Waystone waystone, Player player, PluginConfig cfg) {
-        WaystoneDefinition definition = cfg.waystone(waystone.material());
-        IconSpec icon = definition != null ? definition.icon()
-                : (waystone.type() == WaystoneType.FAMILY ? cfg.iconFamily() : cfg.iconNormal());
-        ItemStack item = iconStack(icon, waystone.type());
+        ItemStack item = baseIconFor(waystone, cfg);
+        item.setAmount(1);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             item = new ItemStack(Material.LODESTONE);
@@ -339,7 +543,7 @@ public final class GuiService implements Listener {
             lore.add("§7世界: §f" + waystone.world());
             lore.add("§7坐标: §f" + waystone.x() + ", " + waystone.y() + ", " + waystone.z());
             if (waystone.type() == WaystoneType.FAMILY) {
-                lore.add("§7族: §f" + waystone.family());
+                lore.add("§7族: §f" + familyLabel(waystone, cfg));
             }
             Location location = player.getLocation();
             double ds = distanceSquared(waystone, location, location.getWorld());
@@ -354,6 +558,362 @@ public final class GuiService implements Listener {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    /**
+     * 取传送石碑当前使用的图标：优先使用放置者设置的自定义图标（序列化后的 ItemStack），
+     * 没有自定义图标或数据损坏时回退到配置中的默认图标。
+     */
+    private ItemStack baseIconFor(Waystone waystone, PluginConfig cfg) {
+        if (waystone.hasCustomIcon()) {
+            try {
+                ItemStack stored = ItemStack.deserializeBytes(waystone.icon());
+                if (stored != null && !stored.getType().isAir()) {
+                    return stored.clone();
+                }
+            } catch (Throwable t) {
+                if (warnedIcons.add("stored:" + waystone.id())) {
+                    plugin.getLogger().log(Level.WARNING,
+                            "反序列化传送石碑自定义图标失败 id=" + waystone.id() + "，回退到默认图标", t);
+                }
+            }
+        }
+        WaystoneDefinition definition = cfg.waystone(waystone.material());
+        IconSpec icon = definition != null ? definition.icon()
+                : (waystone.type() == WaystoneType.FAMILY ? cfg.iconFamily() : cfg.iconNormal());
+        return iconStack(icon, waystone.type());
+    }
+
+    /**
+     * 底部图标槽：显示当前石碑正在使用的图标；所有玩家可见，但只有放置者可以点击替换。
+     */
+    private ItemStack iconSlotItem(Waystone source, Player player, PluginConfig cfg) {
+        ItemStack item = baseIconFor(source, cfg);
+        item.setAmount(1);
+        ItemMeta meta = item.getItemMeta();
+        String displayName = cfg.iconSlotName().replace("%name%", source.name());
+        if (meta == null) {
+            return namedItem(item.getType(), displayName);
+        }
+        meta.setDisplayName(displayName);
+        List<String> lore = new ArrayList<>();
+        for (String line : cfg.iconSlotLore()) {
+            lore.add(line.replace("%name%", source.name()));
+        }
+        boolean owner = source.ownerUuid().equals(player.getUniqueId());
+        lore.add(owner ? cfg.iconSlotHintOwner() : cfg.iconSlotHintOther());
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void handleIconSlotClick(InventoryClickEvent event, WaystoneMenuHolder menu, Player player) {
+        long sourceId = menu.context.sourceWaystoneId();
+        if (sourceId <= 0) {
+            return;
+        }
+        Waystone source = plugin.manager().get(sourceId);
+        if (source == null) {
+            return;
+        }
+        PluginConfig cfg = plugin.config();
+        if (!source.ownerUuid().equals(player.getUniqueId())) {
+            player.sendMessage(cfg.message("icon-no-permission"));
+            return;
+        }
+        // 优先使用光标上的物品；光标为空时回退到主手物品。替换图标不会消耗该物品。
+        ItemStack candidate = editableItem(event, player);
+        if (candidate == null) {
+            player.sendMessage(cfg.message("icon-empty-hand"));
+            return;
+        }
+        byte[] iconBytes;
+        try {
+            iconBytes = normalizedItemBytes(candidate);
+        } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "序列化传送石碑图标失败", t);
+            player.sendMessage(cfg.message("icon-invalid"));
+            return;
+        }
+        if (iconBytes == null || iconBytes.length == 0 || iconBytes.length > MAX_STORED_ITEM_BYTES) {
+            player.sendMessage(cfg.message("icon-invalid"));
+            return;
+        }
+        plugin.manager().updateWaystoneIcon(sourceId, iconBytes).whenComplete((updated, error) -> runMain(() -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (error != null) {
+                plugin.getLogger().log(Level.SEVERE, "更新传送石碑图标失败 id=" + sourceId, error);
+                player.sendMessage(plugin.config().message("database-error"));
+                return;
+            }
+            if (updated == null) {
+                return;
+            }
+            player.sendMessage(plugin.config().message("icon-updated"));
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    openMenu(player, menu.context, menu.query, menu.page, null);
+                }
+            }, 2L);
+        }));
+    }
+
+    /**
+     * 取本次点击可用的物品：优先光标上的物品，光标为空时使用主手物品。
+     * 替换图标 / 家族都不会消耗该物品。
+     */
+    private ItemStack editableItem(InventoryClickEvent event, Player player) {
+        ItemStack candidate = event.getCursor();
+        if (candidate == null || candidate.getType().isAir()) {
+            candidate = player.getInventory().getItemInMainHand();
+        }
+        if (candidate == null || candidate.getType().isAir()) {
+            return null;
+        }
+        return candidate;
+    }
+
+    /**
+     * 底部左侧家族槽（仅同族传送石碑）：显示当前家族标识物品。
+     * 所有玩家可见，但只有放置者可以用主手物品点击更换家族。
+     */
+    private ItemStack familySlotItem(Waystone source, Player player, PluginConfig cfg) {
+        ItemStack item = effectiveFamilyItem(source, cfg);
+        if (item == null || item.getType().isAir()) {
+            item = iconStack(cfg.iconFamily(), WaystoneType.FAMILY);
+        }
+        item = item.clone();
+        item.setAmount(1);
+        ItemMeta meta = item.getItemMeta();
+        String label = familyLabel(source, cfg);
+        String displayName = cfg.familySlotName()
+                .replace("%family%", label)
+                .replace("%name%", source.name());
+        if (meta == null) {
+            return namedItem(item.getType(), displayName);
+        }
+        meta.setDisplayName(displayName);
+        List<String> lore = new ArrayList<>();
+        for (String line : cfg.familySlotLore()) {
+            lore.add(line.replace("%family%", label).replace("%name%", source.name()));
+        }
+        boolean owner = source.ownerUuid().equals(player.getUniqueId());
+        lore.add(owner ? cfg.familySlotHintOwner() : cfg.familySlotHintOther());
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /**
+     * 同族传送石碑更换家族：使用主手（或光标）物品的完整 NBT/components 作为新的家族标识；
+     * 家族是否相同由 {@link #familyKey} 对规范化后的物品序列化结果比较决定。
+     */
+    private void handleFamilySlotClick(InventoryClickEvent event, WaystoneMenuHolder menu, Player player) {
+        if (menu.context.type() != WaystoneType.FAMILY) {
+            return;
+        }
+        long sourceId = menu.context.sourceWaystoneId();
+        if (sourceId <= 0) {
+            return;
+        }
+        Waystone source = plugin.manager().get(sourceId);
+        if (source == null || source.type() != WaystoneType.FAMILY) {
+            return;
+        }
+        PluginConfig cfg = plugin.config();
+        if (!source.ownerUuid().equals(player.getUniqueId())) {
+            player.sendMessage(cfg.message("family-no-permission"));
+            return;
+        }
+        ItemStack candidate = editableItem(event, player);
+        if (candidate == null) {
+            player.sendMessage(cfg.message("family-empty-hand"));
+            return;
+        }
+        byte[] familyBytes;
+        try {
+            familyBytes = normalizedItemBytes(candidate);
+        } catch (Throwable t) {
+            plugin.getLogger().log(Level.WARNING, "序列化传送石碑家族标识物品失败", t);
+            player.sendMessage(cfg.message("family-invalid"));
+            return;
+        }
+        if (familyBytes == null || familyBytes.length == 0 || familyBytes.length > MAX_STORED_ITEM_BYTES) {
+            player.sendMessage(cfg.message("family-invalid"));
+            return;
+        }
+        plugin.manager().updateWaystoneFamilyItem(sourceId, familyBytes).whenComplete((updated, error) -> runMain(() -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (error != null) {
+                plugin.getLogger().log(Level.SEVERE, "更新传送石碑家族失败 id=" + sourceId, error);
+                player.sendMessage(plugin.config().message("database-error"));
+                return;
+            }
+            if (updated == null) {
+                return;
+            }
+            player.sendMessage(plugin.config().message("family-updated"));
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    openMenu(player, menu.context, menu.query, menu.page, null);
+                }
+            }, 2L);
+        }));
+    }
+
+    /**
+     * 取该同族石碑当前有效的家族标识物品：有自定义记录时用记录的 ItemStack，
+     * 否则默认使用该石碑方块对应的 CraftEngine 物品（找不到时回退到配置的默认图标）。
+     */
+    private ItemStack effectiveFamilyItem(Waystone waystone, PluginConfig cfg) {
+        if (waystone.hasCustomFamilyItem()) {
+            try {
+                ItemStack stored = ItemStack.deserializeBytes(waystone.familyItem());
+                if (stored != null && !stored.getType().isAir()) {
+                    return stored.clone();
+                }
+            } catch (Throwable t) {
+                if (warnedIcons.add("family-stored:" + waystone.id())) {
+                    plugin.getLogger().log(Level.WARNING,
+                            "反序列化传送石碑家族标识物品失败 id=" + waystone.id() + "，回退到默认家族物品", t);
+                }
+            }
+        }
+        return defaultFamilyItem(waystone, cfg);
+    }
+
+    /**
+     * 默认家族标识物品：优先取该同族石碑方块对应的 CraftEngine 物品；
+     * 找不到时尝试配置中的默认图标（仅当该图标能实际生成时）。返回 null 表示没有可用的默认物品，
+     * 分组时会退回旧版 family 字符串作为兜底。
+     */
+    private ItemStack defaultFamilyItem(Waystone waystone, PluginConfig cfg) {
+        try {
+            BukkitItemDefinition definition = CraftEngineItems.byId(waystone.material());
+            if (definition != null) {
+                ItemStack stack = definition.buildBukkitItem();
+                if (stack != null && !stack.getType().isAir()) {
+                    return stack.clone();
+                }
+            } else if (warnedIcons.add("family-default:" + waystone.material())) {
+                plugin.getLogger().warning("找不到 CraftEngine 物品 " + waystone.material()
+                        + " 作为默认家族标识，尝试回退到图标配置。");
+            }
+        } catch (Throwable t) {
+            if (warnedIcons.add("family-default-error:" + waystone.material())) {
+                plugin.getLogger().log(Level.WARNING, "生成默认家族标识物品失败: " + waystone.material(), t);
+            }
+        }
+        WaystoneDefinition definition = cfg.waystone(waystone.material());
+        IconSpec icon = definition != null ? definition.icon() : cfg.iconFamily();
+        if (icon != null) {
+            if (icon.isCustom()) {
+                try {
+                    BukkitItemDefinition fallback = CraftEngineItems.byId(icon.customItemId());
+                    if (fallback != null) {
+                        ItemStack stack = fallback.buildBukkitItem();
+                        if (stack != null && !stack.getType().isAir()) {
+                            return stack.clone();
+                        }
+                    }
+                } catch (Throwable t) {
+                    if (warnedIcons.add("family-default-icon-error:" + waystone.material())) {
+                        plugin.getLogger().log(Level.WARNING,
+                                "生成默认家族标识的图标物品失败: " + waystone.material(), t);
+                    }
+                }
+                return null;
+            }
+            Material material = icon.material();
+            if (material != null && !material.isAir()) {
+                return new ItemStack(material);
+            }
+        }
+        return null;
+    }
+
+    private String familyLabel(Waystone waystone, PluginConfig cfg) {
+        if (waystone.hasCustomFamilyItem()) {
+            String label = itemLabel(effectiveFamilyItem(waystone, cfg));
+            if (label != null && !label.isBlank()) {
+                return label;
+            }
+        }
+        String family = waystone.family();
+        return (family == null || family.isBlank()) ? waystone.material() : family;
+    }
+
+    private String itemLabel(ItemStack item) {
+        if (item == null || item.getType().isAir()) {
+            return "";
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) {
+            String name = meta.getDisplayName();
+            if (name != null && !name.isBlank()) {
+                return name;
+            }
+        }
+        try {
+            Key customId = CraftEngineItems.getCustomItemId(item);
+            if (customId != null) {
+                return customId.namespace() + ":" + customId.value();
+            }
+        } catch (Throwable ignored) {
+            // 不是 CraftEngine 自定义物品时忽略
+        }
+        return item.getType().name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * 计算同族石碑的家族 key：
+     * - 有自定义家族标识物品时："item:" + SHA-256(规范化 ItemStack 序列化字节)；
+     * - 没有自定义记录时，用该方块默认物品（或默认图标物品）的序列化字节计算同样的 key；
+     * - 默认物品也无法生成时退回旧版配置 family 字符串作为兜底。
+     * 只规范化堆叠数量为 1，其余 NBT/components（名称、lore、附魔、CE 自定义数据等）全部参与比较。
+     */
+    private String familyKey(Waystone waystone, PluginConfig cfg) {
+        if (waystone == null || waystone.type() != WaystoneType.FAMILY) {
+            return "";
+        }
+        if (waystone.hasCustomFamilyItem()) {
+            return "item:" + sha256(waystone.familyItem());
+        }
+        try {
+            ItemStack defaultItem = defaultFamilyItem(waystone, cfg);
+            if (defaultItem != null && !defaultItem.getType().isAir()) {
+                byte[] bytes = normalizedItemBytes(defaultItem);
+                if (bytes != null && bytes.length > 0) {
+                    return "item:" + sha256(bytes);
+                }
+            }
+        } catch (Throwable t) {
+            if (warnedIcons.add("family-key-error:" + waystone.material())) {
+                plugin.getLogger().log(Level.WARNING, "计算默认家族标识失败: " + waystone.material(), t);
+            }
+        }
+        String legacy = waystone.family();
+        if (legacy == null || legacy.isBlank()) {
+            legacy = waystone.material();
+        }
+        return "legacy:" + legacy.trim().toLowerCase(Locale.ROOT);
+    }
+    private byte[] normalizedItemBytes(ItemStack item) {
+        ItemStack normalized = item.clone();
+        normalized.setAmount(1);
+        return normalized.serializeAsBytes();
+    }
+
+    private static String sha256(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 
     private ItemStack iconStack(IconSpec icon, WaystoneType type) {
@@ -599,11 +1159,15 @@ public final class GuiService implements Listener {
         }
         PluginConfig cfg = plugin.config();
         int bottom = cfg.bottomStart();
-        if (slot == bottom) {
+        if (slot == bottom + PREV_SLOT_OFFSET) {
             if (menu.page > 0) {
                 menu.page--;
                 rebuild(menu, player);
             }
+            return;
+        }
+        if (slot == bottom + FAMILY_SLOT_OFFSET) {
+            handleFamilySlotClick(event, menu, player);
             return;
         }
         if (slot == bottom + 8) {
@@ -619,6 +1183,10 @@ public final class GuiService implements Listener {
                     openSearchAnvil(player, menu);
                 }
             });
+            return;
+        }
+        if (slot == bottom + ICON_SLOT_OFFSET) {
+            handleIconSlotClick(event, menu, player);
             return;
         }
         if (slot == bottom + 3) {

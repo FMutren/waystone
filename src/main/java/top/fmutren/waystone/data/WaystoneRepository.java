@@ -19,7 +19,7 @@ import java.util.UUID;
 public final class WaystoneRepository implements AutoCloseable {
 
     private static final String COLUMNS =
-            "id, type, family, material, world, x, y, z, owner_uuid, owner_name, name, created_at";
+            "id, type, family, material, world, x, y, z, owner_uuid, owner_name, name, created_at, icon, family_item";
 
     private final Connection connection;
     private final Object lock = new Object();
@@ -55,6 +55,8 @@ public final class WaystoneRepository implements AutoCloseable {
                             owner_name TEXT NOT NULL DEFAULT '',
                             name TEXT NOT NULL,
                             created_at INTEGER NOT NULL,
+                            icon BLOB,
+                            family_item BLOB,
                             UNIQUE (world, x, y, z)
                         )
                         """);
@@ -70,7 +72,30 @@ public final class WaystoneRepository implements AutoCloseable {
                 st.execute("CREATE INDEX IF NOT EXISTS idx_ws_waystones_family ON ws_waystones(type, family)");
                 st.execute("CREATE INDEX IF NOT EXISTS idx_ws_unlocks_player ON ws_unlocks(player_uuid)");
             }
+            // 旧版本数据库升级：为已有的 ws_waystones 表补充自定义图标与家族标识物品列（序列化后的 ItemStack）
+            if (!hasColumn("ws_waystones", "icon")) {
+                try (Statement st = connection.createStatement()) {
+                    st.execute("ALTER TABLE ws_waystones ADD COLUMN icon BLOB");
+                }
+            }
+            if (!hasColumn("ws_waystones", "family_item")) {
+                try (Statement st = connection.createStatement()) {
+                    st.execute("ALTER TABLE ws_waystones ADD COLUMN family_item BLOB");
+                }
+            }
         }
+    }
+
+    private boolean hasColumn(String table, String column) throws SQLException {
+        try (Statement st = connection.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(" + table + ")")) {
+            while (rs.next()) {
+                if (column.equalsIgnoreCase(rs.getString("name"))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public List<Waystone> findAll() throws SQLException {
@@ -145,7 +170,7 @@ public final class WaystoneRepository implements AutoCloseable {
                 }
                 connection.commit();
                 return new Waystone(id, type, family == null ? "" : family, material, coord,
-                        ownerUuid, ownerName == null ? "" : ownerName, name, createdAt);
+                        ownerUuid, ownerName == null ? "" : ownerName, name, createdAt, null, null);
             } catch (SQLException e) {
                 try {
                     connection.rollback();
@@ -192,6 +217,35 @@ public final class WaystoneRepository implements AutoCloseable {
         }
     }
 
+    public void updateIcon(long waystoneId, byte[] icon) throws SQLException {
+        synchronized (lock) {
+            try (PreparedStatement ps = connection.prepareStatement("UPDATE ws_waystones SET icon = ? WHERE id = ?")) {
+                if (icon == null || icon.length == 0) {
+                    ps.setNull(1, java.sql.Types.BLOB);
+                } else {
+                    ps.setBytes(1, icon);
+                }
+                ps.setLong(2, waystoneId);
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    public void updateFamilyItem(long waystoneId, byte[] familyItem) throws SQLException {
+        synchronized (lock) {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "UPDATE ws_waystones SET family_item = ? WHERE id = ?")) {
+                if (familyItem == null || familyItem.length == 0) {
+                    ps.setNull(1, java.sql.Types.BLOB);
+                } else {
+                    ps.setBytes(1, familyItem);
+                }
+                ps.setLong(2, waystoneId);
+                ps.executeUpdate();
+            }
+        }
+    }
+
     public void deleteById(long waystoneId) throws SQLException {
         synchronized (lock) {
             boolean previousAutoCommit = connection.getAutoCommit();
@@ -222,7 +276,7 @@ public final class WaystoneRepository implements AutoCloseable {
     public List<Waystone> findUnlockedNormal(UUID playerUuid) throws SQLException {
         synchronized (lock) {
             String sql = "SELECT w.id, w.type, w.family, w.material, w.world, w.x, w.y, w.z, "
-                    + "w.owner_uuid, w.owner_name, w.name, w.created_at "
+                    + "w.owner_uuid, w.owner_name, w.name, w.created_at, w.icon, w.family_item "
                     + "FROM ws_waystones w INNER JOIN ws_unlocks u ON w.id = u.waystone_id "
                     + "WHERE u.player_uuid = ? AND w.type = 'normal' ORDER BY w.created_at, w.id";
             List<Waystone> result = new ArrayList<>();
@@ -254,6 +308,23 @@ public final class WaystoneRepository implements AutoCloseable {
         }
     }
 
+    /**
+     * 加载全部同族传送石碑（所有 family），由上层按家族标识物品（NBT/components）过滤。
+     */
+    public List<Waystone> findAllFamily() throws SQLException {
+        synchronized (lock) {
+            String sql = "SELECT " + COLUMNS + " FROM ws_waystones WHERE type = 'family' ORDER BY created_at, id";
+            List<Waystone> result = new ArrayList<>();
+            try (Statement st = connection.createStatement();
+                 ResultSet rs = st.executeQuery(sql)) {
+                while (rs.next()) {
+                    result.add(readRow(rs));
+                }
+            }
+            return result;
+        }
+    }
+
     private Waystone readRow(ResultSet rs) throws SQLException {
         long id = rs.getLong("id");
         WaystoneType type = WaystoneType.parse(rs.getString("type"), WaystoneType.NORMAL);
@@ -267,8 +338,10 @@ public final class WaystoneRepository implements AutoCloseable {
         String ownerName = rs.getString("owner_name");
         String name = rs.getString("name");
         long createdAt = rs.getLong("created_at");
+        byte[] icon = rs.getBytes("icon");
+        byte[] familyItem = rs.getBytes("family_item");
         return new Waystone(id, type, family == null ? "" : family, material,
-                new Coord(world, x, y, z), owner, ownerName == null ? "" : ownerName, name, createdAt);
+                new Coord(world, x, y, z), owner, ownerName == null ? "" : ownerName, name, createdAt, icon, familyItem);
     }
 
     @Override

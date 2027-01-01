@@ -449,7 +449,7 @@ def write_pack_meta(pack: Path, source_root: Path):
     (pack / "pack.yml").write_text(
         "namespace: waystones\n"
         "author: Waystones (exported for CraftEngine)\n"
-        "version: 1.0.0\n"
+        "version: 1.0.2\n"
         "description: Waystones waystone/sharestone blocks, items and recipes for CraftEngine\n"
         "enable: true\n",
         encoding="utf-8",

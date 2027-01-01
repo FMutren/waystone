@@ -1,0 +1,71 @@
+# Waystone 简体中文语言文件（默认）
+# 界面文字、按钮标签、铁砧提示与消息提示都在这里配置。
+# 可用占位符：%name%（石碑名称）、%query%（搜索 / 命名内容）、%current% / %total%（页码）、%seconds%（剩余秒数）
+# 家族槽（family-slot-name / family-slot-lore）额外支持 %family%（当前家族标识显示名）；
+# title-normal / title-family 里的 %family% 仍兼容为石碑名称
+gui:
+  title-normal: "§8%name%"
+  title-family: "§8%name%"
+  title-warp-stone: "§8传送石"
+  title-search: "§8传送石碑 · 搜索：%query%"
+  anvil-title: "§8搜索传送石碑"
+  page-info: "§7第 §f%current% §7/ §f%total% §7页"
+  button-prev: "§a上一页"
+  button-next: "§a下一页"
+  button-search: "§e搜索"
+  button-clear: "§c清除搜索"
+  button-close: "§c关闭"
+  button-rename: "§e命名"
+  icon-slot-name: "§e图标：§f%name%"
+  icon-slot-lore:
+    - "§7当前传送石碑图标"
+  icon-slot-hint-owner: "§e手持或光标持有物品时点击替换图标（不消耗物品）"
+  icon-slot-hint-other: "§7只有放置者可以替换图标"
+  family-slot-name: "§e家族：§f%family%"
+  family-slot-lore:
+    - "§7当前家族标识物品"
+  family-slot-hint-owner: "§e手持或光标持有物品时点击更换家族（不消耗物品）"
+  family-slot-hint-other: "§7只有放置者可以更换家族"
+  anvil-title-rename: "§8给传送石碑命名"
+  anvil-rename-input-name: "§e输入新名称"
+  anvil-rename-input-lore:
+    - "§7在铁砧中重命名后，点击结果槽确认"
+    - "§7只有放置者可以为石碑命名"
+  anvil-result-rename: "§a命名为：§f%query%"
+  anvil-result-rename-empty: "§c名称不能为空"
+  anvil-input-name: "§e搜索关键字"
+  anvil-input-lore:
+    - "§7在铁砧中重命名后，点击结果槽完成搜索"
+    - "§7留空并确认可清除搜索"
+  anvil-result-name: "§a搜索：§f%query%"
+  anvil-result-empty: "§a点击确认（清空搜索）"
+  anvil-result-lore:
+    - "§7点击此物品完成"
+
+messages:
+  no-permission-command: "§c你没有权限使用该命令。"
+  place-denied: "§c你没有权限放置这种传送石碑。"
+  place-needs-space: "§c传送石碑需要两格高度，上方空间不足。"
+  break-denied: "§c你没有权限破坏这个传送石碑。"
+  cooldown: "§c传送冷却中，请 %seconds% 秒后再试。"
+  warp-stone-cooldown: "§c传送石冷却中，请 %seconds% 秒后再试。"
+  teleport-pending: "§c正在传送中，请稍候。"
+  teleport-success: "§a已传送到传送石碑：§f%name%"
+  teleport-failed: "§c传送失败。"
+  teleport-target-invalid: "§c目标传送石碑已失效，已从记录中清理。"
+  teleport-no-safe-location: "§c目标石碑附近没有安全落点。"
+  database-error: "§c数据库操作失败，请查看控制台日志。"
+  reloaded: "§aWaystone 配置与语言文件已重新加载。"
+  usage: "§e用法: /waystone reload"
+  hold-hint: "§7长按右键使用传送石…"
+  renamed: "§a传送石碑已命名为：§f%name%"
+  rename-empty: "§c名称不能为空。"
+  rename-no-permission: "§c只有放置者才能命名这个传送石碑。"
+  icon-updated: "§a已更换传送石碑图标，所有玩家都会看到新图标。"
+  icon-no-permission: "§c只有放置者才能更换这个传送石碑的图标。"
+  icon-empty-hand: "§c请先把要作为图标的物品拿在主手或光标上，再点击底部图标槽。"
+  icon-invalid: "§c这个物品不能用作图标（物品数据为空或过大）。"
+  family-updated: "§a已更换传送石碑家族，所有玩家都会看到新的家族标识。"
+  family-no-permission: "§c只有放置者才能更换这个传送石碑的家族。"
+  family-empty-hand: "§c请先把要作为家族标识的物品拿在主手或光标上，再点击底部左侧的家族槽。"
+  family-invalid: "§c这个物品不能用作家族标识（物品数据为空或过大）。"

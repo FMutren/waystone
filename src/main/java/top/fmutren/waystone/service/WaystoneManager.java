@@ -129,7 +129,55 @@ public final class WaystoneManager {
             }
             repository.rename(waystoneId, newName);
             Waystone updated = new Waystone(existing.id(), existing.type(), existing.family(), existing.material(),
-                    existing.coord(), existing.ownerUuid(), existing.ownerName(), newName, existing.createdAt());
+                    existing.coord(), existing.ownerUuid(), existing.ownerName(), newName, existing.createdAt(),
+                    existing.icon(), existing.familyItem());
+            byId.put(waystoneId, updated);
+            Waystone cachedByCoord = byCoord.get(existing.coord());
+            if (cachedByCoord != null && cachedByCoord.id() == waystoneId) {
+                byCoord.put(existing.coord(), updated);
+            }
+            return updated;
+        });
+    }
+
+    /**
+     * 更新传送石碑的自定义图标（序列化后的 ItemStack）。传 null 或空数组会恢复为配置中的默认图标。
+     */
+    public CompletableFuture<Waystone> updateWaystoneIcon(long waystoneId, byte[] icon) {
+        return submit(() -> {
+            Waystone existing = byId.get(waystoneId);
+            if (existing == null) {
+                return null;
+            }
+            byte[] stored = (icon == null || icon.length == 0) ? null : icon.clone();
+            repository.updateIcon(waystoneId, stored);
+            Waystone updated = new Waystone(existing.id(), existing.type(), existing.family(), existing.material(),
+                    existing.coord(), existing.ownerUuid(), existing.ownerName(), existing.name(), existing.createdAt(),
+                    stored, existing.familyItem());
+            byId.put(waystoneId, updated);
+            Waystone cachedByCoord = byCoord.get(existing.coord());
+            if (cachedByCoord != null && cachedByCoord.id() == waystoneId) {
+                byCoord.put(existing.coord(), updated);
+            }
+            return updated;
+        });
+    }
+
+    /**
+     * 更新同族传送石碑的家族标识物品（序列化后的 ItemStack，NBT/components 决定家族归属）。
+     * 传 null 或空数组会恢复为默认家族（该石碑方块对应的物品）。
+     */
+    public CompletableFuture<Waystone> updateWaystoneFamilyItem(long waystoneId, byte[] familyItem) {
+        return submit(() -> {
+            Waystone existing = byId.get(waystoneId);
+            if (existing == null || existing.type() != WaystoneType.FAMILY) {
+                return null;
+            }
+            byte[] stored = (familyItem == null || familyItem.length == 0) ? null : familyItem.clone();
+            repository.updateFamilyItem(waystoneId, stored);
+            Waystone updated = new Waystone(existing.id(), existing.type(), existing.family(), existing.material(),
+                    existing.coord(), existing.ownerUuid(), existing.ownerName(), existing.name(), existing.createdAt(),
+                    existing.icon(), stored);
             byId.put(waystoneId, updated);
             Waystone cachedByCoord = byCoord.get(existing.coord());
             if (cachedByCoord != null && cachedByCoord.id() == waystoneId) {
@@ -141,6 +189,13 @@ public final class WaystoneManager {
 
     public CompletableFuture<List<Waystone>> findUnlockedNormal(UUID playerUuid) {
         return submit(() -> repository.findUnlockedNormal(playerUuid));
+    }
+
+    /**
+     * 加载全部同族传送石碑，由上层按家族标识物品（NBT/components）过滤出同一家族。
+     */
+    public CompletableFuture<List<Waystone>> findAllFamily() {
+        return submit(repository::findAllFamily);
     }
 
     public CompletableFuture<List<Waystone>> findFamily(String family) {

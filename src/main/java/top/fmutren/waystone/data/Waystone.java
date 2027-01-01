@@ -11,8 +11,18 @@ public record Waystone(
         UUID ownerUuid,
         String ownerName,
         String name,
-        long createdAt
+        long createdAt,
+        byte[] icon,
+        byte[] familyItem
 ) {
+    public boolean hasCustomIcon() {
+        return icon != null && icon.length > 0;
+    }
+
+    public boolean hasCustomFamilyItem() {
+        return familyItem != null && familyItem.length > 0;
+    }
+
     public String world() {
         return coord.world();
     }
